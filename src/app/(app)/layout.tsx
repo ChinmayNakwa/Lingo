@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { signOut } from "@/app/actions/auth";
 import { Hud } from "@/components/hud";
+import { LanguageSwitch } from "@/components/language-switch";
 import { Nav } from "@/components/nav";
 import { TimeZoneSync } from "@/components/time-zone-sync";
 
@@ -18,6 +19,9 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             <Nav className="hidden gap-1 sm:flex" />
           </Suspense>
           <div className="ml-auto flex flex-wrap items-center gap-2">
+            <Suspense>
+              <LanguageSwitch />
+            </Suspense>
             <Suspense>
               <Hud />
             </Suspense>
