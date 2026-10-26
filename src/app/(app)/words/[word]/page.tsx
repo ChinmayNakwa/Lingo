@@ -23,7 +23,7 @@ export default function WordPage({ params }: Props) {
 
 function wordFromParam(param: string) {
   try {
-    return cleanQuery(decodeURIComponent(param));
+    return cleanQuery("en", decodeURIComponent(param));
   } catch {
     return null;
   }

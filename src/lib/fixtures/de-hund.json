@@ -1,0 +1,46 @@
+{
+  "word": "Hund",
+  "entries": [
+    {
+      "partOfSpeech": "noun",
+      "pronunciations": [{"text":"/hʊnt/"}],
+      "forms": [
+        {"word":"Hundes","tags":["genitive"]},
+        {"word":"Hunds","tags":["genitive"]},
+        {"word":"Hunde","tags":["plural"]},
+        {"word":"Hünde","tags":["error-unknown-tag","plural"]},
+        {"word":"Hündchen","tags":["diminutive","neuter"]},
+        {"word":"Hündlein","tags":["diminutive","neuter"]},
+        {"word":"Hundchen","tags":["diminutive","neuter"]},
+        {"word":"Hunderl","tags":["diminutive","neuter"]},
+        {"word":"Hundi","tags":["diminutive","neuter"]},
+        {"word":"Hundilein","tags":["diminutive","neuter"]},
+        {"word":"Rüde","tags":["masculine"]},
+        {"word":"Hündin","tags":["feminine"]},
+        {"word":"Petze","tags":["feminine"]},
+        {"word":"Zaupe","tags":["feminine"]},
+        {"word":"Zibbe","tags":["feminine"]},
+        {"word":"strong","tags":["table-tags"]},
+        {"word":"de-ndecl","tags":["inflection-template"]},
+        {"word":"Hund","tags":["nominative","singular"]},
+        {"word":"Hunde","tags":["definite","nominative","plural"]},
+        {"word":"Hünde","tags":["definite","nominative","nonstandard","plural"]},
+        {"word":"Hundes","tags":["genitive","singular"]},
+        {"word":"Hunds","tags":["genitive","singular"]},
+        {"word":"Hunde","tags":["definite","genitive","plural"]},
+        {"word":"Hünde","tags":["definite","genitive","nonstandard","plural"]},
+        {"word":"Hund","tags":["dative","singular"]},
+        {"word":"Hunde","tags":["dative","singular"]},
+        {"word":"Hunden","tags":["dative","definite","plural"]},
+        {"word":"Hünden","tags":["dative","definite","nonstandard","plural"]},
+        {"word":"Hund","tags":["accusative","singular"]},
+        {"word":"Hunde","tags":["accusative","definite","plural"]},
+        {"word":"Hünde","tags":["accusative","definite","nonstandard","plural"]}
+      ],
+      "senses": [
+        {"definition":"dog, hound","tags":["masculine","strong"],"examples":[]},
+        {"definition":"(derogatory) scoundrel; dog (mean or morally reprehensible person)","tags":["derogatory","masculine","strong"],"examples":["ein gemeiner Hund"]}
+      ]
+    }
+  ]
+}

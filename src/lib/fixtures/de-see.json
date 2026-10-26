@@ -1,0 +1,58 @@
+{
+  "word": "See",
+  "entries": [
+    {
+      "partOfSpeech": "noun",
+      "pronunciations": [{"text":"/zeː/"}],
+      "forms": [
+        {"word":"Sees","tags":["genitive"]},
+        {"word":"Seen","tags":["plural"]},
+        {"word":"no-table-tags","tags":["table-tags"]},
+        {"word":"de-ndecl","tags":["inflection-template"]},
+        {"word":"See","tags":["nominative","singular"]},
+        {"word":"Seen","tags":["definite","nominative","plural"]},
+        {"word":"Sees","tags":["genitive","singular"]},
+        {"word":"Seen","tags":["definite","genitive","plural"]},
+        {"word":"See","tags":["dative","singular"]},
+        {"word":"Seen","tags":["dative","definite","plural"]},
+        {"word":"See","tags":["accusative","singular"]},
+        {"word":"Seen","tags":["accusative","definite","plural"]}
+      ],
+      "senses": [
+        {"definition":"lake","tags":["masculine","mixed"],"examples":["Dieser See ist sehr klein."]}
+      ]
+    },
+    {
+      "partOfSpeech": "noun",
+      "pronunciations": [{"text":"/zeː/"}],
+      "forms": [
+        {"word":"See","tags":["genitive"]},
+        {"word":"Seen","tags":["plural"]},
+        {"word":"no-table-tags","tags":["table-tags"]},
+        {"word":"de-ndecl","tags":["inflection-template"]},
+        {"word":"See","tags":["nominative","singular"]},
+        {"word":"Seen","tags":["definite","nominative","plural"]},
+        {"word":"See","tags":["genitive","singular"]},
+        {"word":"Seen","tags":["definite","genitive","plural"]},
+        {"word":"See","tags":["dative","singular"]},
+        {"word":"Seen","tags":["dative","definite","plural"]},
+        {"word":"See","tags":["accusative","singular"]},
+        {"word":"Seen","tags":["accusative","definite","plural"]}
+      ],
+      "senses": [
+        {"definition":"(uncountable, singular only) sea, ocean","tags":["feminine","singular","singular only","uncountable"],"examples":["Mein Großvater ist als Fischer zur See gefahren."]}
+      ]
+    },
+    {
+      "partOfSpeech": "name",
+      "pronunciations": [{"text":"/zeː/"}],
+      "forms": [
+        {"word":"Sees","tags":["genitive"]},
+        {"word":"See","tags":["genitive","with-article"]}
+      ],
+      "senses": [
+        {"definition":"a municipality of Tyrol, Austria","tags":["neuter","proper noun"],"examples":[]}
+      ]
+    }
+  ]
+}

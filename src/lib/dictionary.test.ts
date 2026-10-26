@@ -1,27 +1,35 @@
 import { describe, expect, it } from "vitest";
-import { cleanQuery, normalise, pickSuggestions } from "./dictionary";
+import {
+  cleanQuery,
+  lookupCandidates,
+  normalise,
+  pickSuggestions,
+} from "./dictionary";
+import ankommen from "./fixtures/de-ankommen.json";
+import hund from "./fixtures/de-hund.json";
+import see from "./fixtures/de-see.json";
 
 describe("cleanQuery", () => {
   it("lowercases and trims", () => {
-    expect(cleanQuery("  Laconic ")).toBe("laconic");
+    expect(cleanQuery("en", "  Laconic ")).toBe("laconic");
   });
 
   it("keeps hyphens, apostrophes and single spaces", () => {
-    expect(cleanQuery("well-being")).toBe("well-being");
-    expect(cleanQuery("o'clock")).toBe("o'clock");
-    expect(cleanQuery("ad   hoc")).toBe("ad hoc");
+    expect(cleanQuery("en", "well-being")).toBe("well-being");
+    expect(cleanQuery("en", "o'clock")).toBe("o'clock");
+    expect(cleanQuery("en", "ad   hoc")).toBe("ad hoc");
   });
 
   it("rejects empty, numeric and overlong input", () => {
-    expect(cleanQuery("")).toBeNull();
-    expect(cleanQuery("42")).toBeNull();
-    expect(cleanQuery("a".repeat(51))).toBeNull();
+    expect(cleanQuery("en", "")).toBeNull();
+    expect(cleanQuery("en", "42")).toBeNull();
+    expect(cleanQuery("en", "a".repeat(51))).toBeNull();
   });
 });
 
 describe("normalise", () => {
   it("merges entries by part of speech and caps definitions", () => {
-    const entry = normalise("run", {
+    const entry = normalise("en", "run", {
       entries: [
         {
           partOfSpeech: "verb",
@@ -52,7 +60,7 @@ describe("normalise", () => {
   });
 
   it("dedupes and caps synonyms from both levels", () => {
-    const entry = normalise("big", {
+    const entry = normalise("en", "big", {
       entries: [
         {
           partOfSpeech: "adjective",
@@ -73,7 +81,7 @@ describe("normalise", () => {
   });
 
   it("picks the first pronunciation and skips related-word notes", () => {
-    const entry = normalise("laconic", {
+    const entry = normalise("en", "laconic", {
       entries: [
         {
           partOfSpeech: "adjective",
@@ -92,6 +100,7 @@ describe("normalise", () => {
     });
 
     expect(entry).toEqual({
+      language: "en",
       word: "laconic",
       phonetic: "/ləˈkɒnɪk/",
       meanings: [
@@ -109,7 +118,7 @@ describe("normalise", () => {
   });
 
   it("keeps inflected forms and drops table markup and the word itself", () => {
-    const entry = normalise("run", {
+    const entry = normalise("en", "run", {
       entries: [
         {
           partOfSpeech: "verb",
@@ -136,9 +145,126 @@ describe("normalise", () => {
   });
 
   it("returns null when nothing has a definition", () => {
-    expect(normalise("zzz", { entries: [{ partOfSpeech: "noun" }] })).toBeNull();
-    expect(normalise("zzz", { entries: [] })).toBeNull();
-    expect(normalise("zzz", {})).toBeNull();
+    expect(normalise("en", "zzz", { entries: [{ partOfSpeech: "noun" }] })).toBeNull();
+    expect(normalise("en", "zzz", { entries: [] })).toBeNull();
+    expect(normalise("en", "zzz", {})).toBeNull();
+  });
+});
+
+describe("cleanQuery for German", () => {
+  it("keeps capitals, umlauts and ß", () => {
+    expect(cleanQuery("de", " Mädchen ")).toBe("Mädchen");
+    expect(cleanQuery("de", "Straße")).toBe("Straße");
+    expect(cleanQuery("de", "zu   Hause")).toBe("zu Hause");
+  });
+
+  it("joins a letter and a separate umlaut mark", () => {
+    expect(cleanQuery("de", "Mädchen")).toBe("Mädchen");
+  });
+
+  it("still rejects digits", () => {
+    expect(cleanQuery("de", "Hunde4")).toBeNull();
+  });
+
+  it("lets English words have accents too", () => {
+    expect(cleanQuery("en", "Café")).toBe("café");
+  });
+});
+
+describe("lookupCandidates", () => {
+  it("tries German as typed, then lowercase, then capitalised", () => {
+    expect(lookupCandidates("de", "hund")).toEqual(["hund", "Hund"]);
+    expect(lookupCandidates("de", "Hund")).toEqual(["Hund", "hund"]);
+    expect(lookupCandidates("de", "HUND")).toEqual(["HUND", "hund", "Hund"]);
+    expect(lookupCandidates("de", "über")).toEqual(["über", "Über"]);
+  });
+
+  it("tries English once", () => {
+    expect(lookupCandidates("en", "run")).toEqual(["run"]);
+  });
+});
+
+describe("normalise for German", () => {
+  it("reads the gender of a noun and keeps the dictionary's spelling", () => {
+    const entry = normalise("de", "hund", hund);
+
+    expect(entry?.language).toBe("de");
+    expect(entry?.word).toBe("Hund");
+    expect(entry?.phonetic).toBe("/hʊnt/");
+    expect(entry?.meanings[0]).toMatchObject({
+      partOfSpeech: "noun",
+      gender: "masculine",
+    });
+    expect(entry?.meanings[0].definitions[0].definition).toBe("dog, hound");
+  });
+
+  it("ignores a dictionary spelling of a different word", () => {
+    expect(normalise("de", "Hund", { ...hund, word: "Katze" })?.word).toBe(
+      "Hund",
+    );
+  });
+
+  it("keeps inflections and drops variants, diminutives and markup", () => {
+    const forms = normalise("de", "Hund", hund)?.forms ?? [];
+
+    expect(forms).toEqual(
+      expect.arrayContaining(["Hundes", "Hunds", "Hunde", "Hunden"]),
+    );
+    for (const dropped of [
+      "Hund",
+      "Hünde",
+      "Hündin",
+      "Rüde",
+      "Hündchen",
+      "Petze",
+      "strong",
+      "de-ndecl",
+    ]) {
+      expect(forms).not.toContain(dropped);
+    }
+  });
+
+  it("keeps nouns of different genders apart", () => {
+    const meanings = normalise("de", "See", see)?.meanings ?? [];
+
+    expect(
+      meanings.map((meaning) => [meaning.partOfSpeech, meaning.gender]),
+    ).toEqual([
+      ["noun", "masculine"],
+      ["noun", "feminine"],
+      ["name", undefined],
+    ]);
+    expect(meanings[0].definitions[0].definition).toBe("lake");
+  });
+
+  it("keeps separable and subordinate verb forms, without auxiliaries", () => {
+    const entry = normalise("de", "ankommen", ankommen);
+    const forms = entry?.forms ?? [];
+
+    expect(entry?.meanings[0].gender).toBeUndefined();
+    expect(forms).toEqual(
+      expect.arrayContaining([
+        "kommt an",
+        "kam an",
+        "angekommen",
+        "komme an",
+        "komm an",
+        "ankommt",
+        "anzukommen",
+      ]),
+    );
+    for (const dropped of [
+      "ankommen",
+      "sein",
+      "strong",
+      "4 strong",
+      "de-conj",
+      "bin angekommen",
+      "werde ankommen",
+    ]) {
+      expect(forms).not.toContain(dropped);
+    }
+    expect(forms.length).toBeLessThanOrEqual(60);
   });
 });
 

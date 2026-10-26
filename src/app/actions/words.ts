@@ -18,7 +18,7 @@ export async function lookupWord(
   _previous: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const word = cleanQuery(String(formData.get("word") ?? ""));
+  const word = cleanQuery("en", String(formData.get("word") ?? ""));
   if (!word) {
     return { error: "Type one English word or a short phrase, letters only." };
   }

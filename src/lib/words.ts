@@ -47,7 +47,7 @@ export async function saveWord(word: string): Promise<SaveResult> {
   if (wordId === undefined) {
     let entry: DictionaryEntry | null;
     try {
-      entry = await fetchDefinition(word);
+      entry = await fetchDefinition("en", word);
     } catch (error) {
       console.error("Dictionary lookup failed", error);
       return "unreachable";
