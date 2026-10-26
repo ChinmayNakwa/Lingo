@@ -1,5 +1,7 @@
 // Mirrors supabase/migrations. Update both together.
 
+import type { Gender, LanguageCode } from "../languages";
+
 export type Definition = {
   definition: string;
   example?: string;
@@ -9,6 +11,8 @@ export type Meaning = {
   partOfSpeech: string;
   definitions: Definition[];
   synonyms: string[];
+  // Nouns in languages with grammatical gender, such as German.
+  gender?: Gender;
 };
 
 export type Database = {
@@ -17,6 +21,7 @@ export type Database = {
       words: {
         Row: {
           id: number;
+          language: LanguageCode;
           word: string;
           phonetic: string | null;
           audio_url: string | null;
@@ -26,6 +31,7 @@ export type Database = {
         };
         Insert: {
           id?: never;
+          language?: LanguageCode;
           word: string;
           phonetic?: string | null;
           audio_url?: string | null;
@@ -35,6 +41,7 @@ export type Database = {
         };
         Update: {
           id?: never;
+          language?: LanguageCode;
           word?: string;
           phonetic?: string | null;
           audio_url?: string | null;
