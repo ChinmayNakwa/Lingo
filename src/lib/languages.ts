@@ -15,6 +15,10 @@ export type Language = {
   tryCapitalised: boolean;
   // Close spellings come from Datamuse, which only knows English.
   suggestions: boolean;
+  // A sentence may use the word with a different ending, as in "laconically".
+  stems: boolean;
+  // "kommt an" may be split: "Er kommt morgen an."
+  separableVerbs: boolean;
   // The article shown before a noun of each gender.
   articles?: Record<Gender, string>;
 };
@@ -26,6 +30,8 @@ export const LANGUAGES = [
     lowercase: true,
     tryCapitalised: false,
     suggestions: true,
+    stems: true,
+    separableVerbs: false,
   },
   {
     code: "de",
@@ -33,6 +39,8 @@ export const LANGUAGES = [
     lowercase: false,
     tryCapitalised: true,
     suggestions: false,
+    stems: false,
+    separableVerbs: true,
     articles: { masculine: "der", feminine: "die", neuter: "das" },
   },
 ] as const satisfies readonly Language[];

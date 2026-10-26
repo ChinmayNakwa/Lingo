@@ -1,7 +1,9 @@
 import "server-only";
 import { requireUser } from "./auth";
+import type { LanguageCode } from "./languages";
 
 export type SentenceTarget = {
+  language: LanguageCode;
   word: string;
   forms: string[];
   hasSentence: boolean;
@@ -32,7 +34,7 @@ export async function getSentenceTarget(
   const [saved, sentence] = await Promise.all([
     supabase
       .from("user_words")
-      .select("words!inner(word, forms)")
+      .select("words!inner(language, word, forms)")
       .eq("user_id", userId)
       .eq("word_id", wordId)
       .maybeSingle(),
@@ -48,6 +50,7 @@ export async function getSentenceTarget(
   }
 
   return {
+    language: saved.data.words.language,
     word: saved.data.words.word,
     forms: saved.data.words.forms,
     hasSentence: sentence.data !== null,

@@ -25,7 +25,12 @@ export async function saveSentence(
     };
   }
 
-  const problem = checkSentence(body, target.word, target.forms);
+  const problem = checkSentence(
+    target.language,
+    body,
+    target.word,
+    target.forms,
+  );
   if (problem) {
     return { error: problem };
   }
