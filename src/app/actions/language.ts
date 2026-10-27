@@ -6,8 +6,9 @@ import { isLanguage, LANGUAGE_COOKIE } from "@/lib/languages";
 
 const ONE_YEAR = 60 * 60 * 24 * 365;
 
-export async function setLanguage(formData: FormData) {
-  const code = formData.get("language");
+// Takes the form's data, or the code itself from <LanguageButtons>.
+export async function setLanguage(input: FormData | string) {
+  const code = typeof input === "string" ? input : input.get("language");
   if (!isLanguage(code)) {
     return;
   }
