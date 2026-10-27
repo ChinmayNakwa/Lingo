@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { cleanQuery, suggestSpellings } from "@/lib/dictionary";
 import type { FormState } from "@/lib/form-state";
+import { wordHref } from "@/lib/languages";
 import { removeWord, saveWord, updateNote } from "@/lib/words";
 
 const MAX_NOTE_LENGTH = 500;
@@ -34,7 +35,7 @@ export async function lookupWord(
     case "failed":
       return { error: `Couldn't save "${word}". Try again.` };
     case "saved":
-      redirect(`/words/${encodeURIComponent(word)}`);
+      redirect(wordHref("en", word));
   }
 }
 

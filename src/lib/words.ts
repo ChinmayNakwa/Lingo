@@ -2,12 +2,14 @@ import "server-only";
 import { cache } from "react";
 import { requireUser } from "./auth";
 import { fetchDefinition, type DictionaryEntry } from "./dictionary";
+import type { LanguageCode } from "./languages";
 import { grade, isDue, type Review } from "./review";
 import { createAdminClient } from "./supabase/admin";
 import type { Meaning } from "./supabase/database.types";
 
 export type SavedWord = {
   wordId: number;
+  language: LanguageCode;
   word: string;
   gloss: string;
   partOfSpeech: string;
@@ -22,6 +24,7 @@ export type SavedWord = {
 
 export type WordDetail = {
   wordId: number;
+  language: LanguageCode;
   word: string;
   phonetic: string | null;
   audioUrl: string | null;
@@ -88,7 +91,7 @@ export const getMyWords = cache(async (): Promise<SavedWord[]> => {
     supabase
       .from("user_words")
       .select(
-        "word_id, created_at, review_box, lapses, next_review_at, last_reviewed_at, words(word, meanings)",
+        "word_id, created_at, review_box, lapses, next_review_at, last_reviewed_at, words(language, word, meanings)",
       )
       .eq("user_id", userId)
       .order("created_at", { ascending: false }),
@@ -110,6 +113,7 @@ export const getMyWords = cache(async (): Promise<SavedWord[]> => {
     const first = row.words.meanings[0];
     return {
       wordId: row.word_id,
+      language: row.words.language,
       word: row.words.word,
       gloss: first?.definitions[0]?.definition ?? "",
       partOfSpeech: first?.partOfSpeech ?? "",
@@ -127,15 +131,19 @@ export const getMyWords = cache(async (): Promise<SavedWord[]> => {
   });
 });
 
-export async function getMyWord(word: string): Promise<WordDetail | null> {
+export async function getMyWord(
+  language: LanguageCode,
+  word: string,
+): Promise<WordDetail | null> {
   const { supabase, userId } = await requireUser();
 
   const { data, error } = await supabase
     .from("user_words")
     .select(
-      "word_id, note, source, created_at, review_box, lapses, next_review_at, last_reviewed_at, words!inner(word, phonetic, audio_url, meanings)",
+      "word_id, note, source, created_at, review_box, lapses, next_review_at, last_reviewed_at, words!inner(language, word, phonetic, audio_url, meanings)",
     )
     .eq("user_id", userId)
+    .eq("words.language", language)
     .eq("words.word", word)
     .maybeSingle();
   if (error) {
@@ -147,6 +155,7 @@ export async function getMyWord(word: string): Promise<WordDetail | null> {
 
   return {
     wordId: data.word_id,
+    language: data.words.language,
     word: data.words.word,
     phonetic: data.words.phonetic,
     audioUrl: data.words.audio_url,

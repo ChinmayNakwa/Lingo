@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
+import { wordHref } from "@/lib/languages";
 import { isWeak, MASTERY_LABELS, masteryOf } from "@/lib/review";
 import {
   availableLetters,
@@ -153,13 +154,16 @@ export function WordList({
       ) : (
         <ul className="flex flex-col gap-2">
           {visible.map((item) => (
-            <li key={item.word}>
+            <li key={item.wordId}>
               <Link
-                href={`/words/${encodeURIComponent(item.word)}`}
+                href={wordHref(item.language, item.word)}
                 className="block rounded-[14px] border-2 border-ink bg-card px-4 py-2"
               >
                 <span className="flex items-baseline justify-between gap-3">
-                  <span className="min-w-0 text-lg font-extrabold wrap-break-word text-grape">
+                  <span
+                    lang={item.language}
+                    className="min-w-0 text-lg font-extrabold wrap-break-word text-grape"
+                  >
                     {item.word}
                   </span>
                   <span className="shrink-0 text-sm font-bold text-ink/75">

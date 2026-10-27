@@ -6,6 +6,7 @@ function word(
   patch: Partial<SavedWord> & { wordId: number; gloss: string },
 ): SavedWord {
   return {
+    language: "en",
     word: `word-${patch.wordId}`,
     partOfSpeech: "noun",
     synonyms: [],

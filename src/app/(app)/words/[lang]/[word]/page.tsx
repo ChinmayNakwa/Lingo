@@ -6,12 +6,13 @@ import { AudioButton } from "@/components/audio-button";
 import { NoteForm } from "@/components/note-form";
 import { SentenceForm } from "@/components/sentence-form";
 import { cleanQuery } from "@/lib/dictionary";
+import { isLanguage, type LanguageCode } from "@/lib/languages";
 import { MASTERY_LABELS, masteryOf } from "@/lib/review";
 import { getMySentence } from "@/lib/sentences";
 import { getTimeZone } from "@/lib/time-zone";
 import { getMyWord } from "@/lib/words";
 
-type Props = PageProps<"/words/[word]">;
+type Props = PageProps<"/words/[lang]/[word]">;
 
 export default function WordPage({ params }: Props) {
   return (
@@ -21,17 +22,19 @@ export default function WordPage({ params }: Props) {
   );
 }
 
-function wordFromParam(param: string) {
+function wordFromParam(language: LanguageCode, param: string) {
   try {
-    return cleanQuery("en", decodeURIComponent(param));
+    return cleanQuery(language, decodeURIComponent(param));
   } catch {
     return null;
   }
 }
 
 async function WordDetail({ params }: Pick<Props, "params">) {
-  const word = wordFromParam((await params).word);
-  const entry = word ? await getMyWord(word) : null;
+  const { lang, word: param } = await params;
+  const language = isLanguage(lang) ? lang : null;
+  const word = language ? wordFromParam(language, param) : null;
+  const entry = language && word ? await getMyWord(language, word) : null;
   if (!entry) {
     notFound();
   }
@@ -51,7 +54,10 @@ async function WordDetail({ params }: Pick<Props, "params">) {
       </Link>
       <header className="card flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-4xl leading-tight font-extrabold wrap-break-word text-grape">
+          <h1
+            lang={entry.language}
+            className="text-4xl leading-tight font-extrabold wrap-break-word text-grape"
+          >
             {entry.word}
           </h1>
           {entry.phonetic && <p className="font-medium">{entry.phonetic}</p>}
@@ -69,8 +75,11 @@ async function WordDetail({ params }: Pick<Props, "params">) {
         )}
       </header>
 
-      {entry.meanings.map((meaning) => (
-        <section key={meaning.partOfSpeech} className="flex flex-col gap-2">
+      {entry.meanings.map((meaning, index) => (
+        <section
+          key={`${index}-${meaning.partOfSpeech}`}
+          className="flex flex-col gap-2"
+        >
           <h2>
             <span className="chip">{meaning.partOfSpeech}</span>
           </h2>

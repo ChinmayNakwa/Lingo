@@ -4,6 +4,7 @@ import { ActivityGrid } from "@/components/activity-grid";
 import { SearchForm } from "@/components/search-form";
 import { pickDailyWord } from "@/lib/daily-word";
 import { activityWeeks, dayOf } from "@/lib/days";
+import { wordHref } from "@/lib/languages";
 import { getTimeZone } from "@/lib/time-zone";
 import { wordsPerDay } from "@/lib/word-filter";
 import { getMyWords } from "@/lib/words";
@@ -73,7 +74,8 @@ async function DailyWord() {
     <section className="card flex flex-col items-start gap-2">
       <h2 className="text-xl font-extrabold">Remember this one?</h2>
       <Link
-        href={`/words/${encodeURIComponent(pick.word)}`}
+        href={wordHref(pick.language, pick.word)}
+        lang={pick.language}
         className="text-3xl leading-tight font-extrabold wrap-break-word text-grape"
       >
         {pick.word}
@@ -122,12 +124,15 @@ async function LatestWords() {
   return (
     <ul className="flex flex-col gap-2">
       {words.map((item) => (
-        <li key={item.word}>
+        <li key={item.wordId}>
           <Link
-            href={`/words/${encodeURIComponent(item.word)}`}
+            href={wordHref(item.language, item.word)}
             className="block rounded-[14px] border-2 border-ink bg-card px-4 py-2"
           >
-            <span className="text-lg font-extrabold text-grape">
+            <span
+              lang={item.language}
+              className="text-lg font-extrabold text-grape"
+            >
               {item.word}
             </span>
             <p className="line-clamp-1 font-medium">{item.gloss}</p>
