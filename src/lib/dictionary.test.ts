@@ -1,6 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   cleanQuery,
+  isOnlyForms,
+  lookUp,
   lookupCandidates,
   normalise,
   pickSuggestions,
@@ -265,6 +267,102 @@ describe("normalise for German", () => {
       expect(forms).not.toContain(dropped);
     }
     expect(forms.length).toBeLessThanOrEqual(60);
+  });
+});
+
+// "haus" on its own is only the imperative of "hausen".
+const hausLower = {
+  word: "haus",
+  entries: [
+    {
+      partOfSpeech: "verb",
+      senses: [
+        {
+          definition: "singular imperative of hausen",
+          tags: ["form of", "imperative", "singular"],
+        },
+      ],
+    },
+  ],
+};
+const wasserLower = {
+  word: "wasser",
+  entries: [
+    { partOfSpeech: "verb", senses: [{ definition: "inflection of wassern:" }] },
+  ],
+};
+const armLower = {
+  word: "arm",
+  entries: [
+    {
+      partOfSpeech: "adjective",
+      senses: [{ definition: "poor (having little money)", tags: [] }],
+    },
+  ],
+};
+const hausNoun = {
+  word: "Haus",
+  entries: [
+    {
+      partOfSpeech: "noun",
+      senses: [{ definition: "house, building", tags: ["neuter", "strong"] }],
+    },
+  ],
+};
+
+describe("isOnlyForms", () => {
+  it("spots entries that only point at another word", () => {
+    expect(isOnlyForms(hausLower)).toBe(true);
+    expect(isOnlyForms(wasserLower)).toBe(true);
+  });
+
+  it("lets words of their own through", () => {
+    expect(isOnlyForms(armLower)).toBe(false);
+    expect(isOnlyForms(hausNoun)).toBe(false);
+    expect(isOnlyForms(hund)).toBe(false);
+    expect(isOnlyForms({ entries: [] })).toBe(false);
+  });
+});
+
+describe("lookUp", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  // Answers each spelling with its body, or a 404 when there is none.
+  function serve(bodies: Record<string, object>) {
+    const fetch = vi.fn(async (url: string) => {
+      const word = decodeURIComponent(url.split("/").pop()!);
+      const body = bodies[word];
+      return body
+        ? new Response(JSON.stringify(body))
+        : new Response("{}", { status: 404 });
+    });
+    vi.stubGlobal("fetch", fetch);
+    return fetch;
+  }
+
+  it("prefers the noun over a form of another word", async () => {
+    serve({ haus: hausLower, Haus: hausNoun });
+    const entry = await lookUp("de", "haus");
+    expect(entry?.word).toBe("Haus");
+    expect(entry?.meanings[0].gender).toBe("neuter");
+  });
+
+  it("keeps a lowercase word of its own without asking again", async () => {
+    const fetch = serve({ arm: armLower, Arm: hausNoun });
+    expect((await lookUp("de", "arm"))?.word).toBe("arm");
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("falls back to the form when nothing else exists", async () => {
+    serve({ wasser: wasserLower });
+    expect((await lookUp("de", "wasser"))?.word).toBe("wasser");
+  });
+
+  it("gives null when no spelling has an entry", async () => {
+    serve({});
+    expect(await lookUp("de", "xyz")).toBeNull();
   });
 });
 

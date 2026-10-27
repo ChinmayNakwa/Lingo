@@ -228,16 +228,48 @@ async function fetchJson(url: string, timeoutMs: number): Promise<unknown> {
   return response.json();
 }
 
-// Returns null when the dictionary has no entry; throws when it is unreachable.
-export async function fetchDefinition(
-  language: LanguageCode,
-  word: string,
-): Promise<DictionaryEntry | null> {
-  const body = await fetchJson(
+// True when every sense only points at another word, as "haus" does with
+// "singular imperative of hausen".
+export function isOnlyForms(body: ApiBody): boolean {
+  const senses = (body.entries ?? [])
+    .flatMap((entry) => entry.senses ?? [])
+    .filter((sense) => sense.definition);
+  return (
+    senses.length > 0 &&
+    senses.every(
+      (sense) =>
+        sense.tags?.includes("form of") ||
+        /^inflection of\b/i.test(sense.definition ?? ""),
+    )
+  );
+}
+
+// Null when the dictionary has no entry; throws when it is unreachable.
+async function fetchEntry(language: LanguageCode, word: string) {
+  const body = (await fetchJson(
     `${API_URL}${language}/${encodeURIComponent(word)}`,
     API_TIMEOUT_MS,
-  );
-  return body ? normalise(language, word, body as ApiBody) : null;
+  )) as ApiBody | null;
+  const entry = body ? normalise(language, word, body) : null;
+  return entry ? { entry, onlyForms: isOnlyForms(body!) } : null;
+}
+
+// Tries each spelling in turn. A word of its own beats a form of another
+// word, so "haus" finds "Haus" rather than the imperative of "hausen".
+export async function lookUp(
+  language: LanguageCode,
+  typed: string,
+): Promise<DictionaryEntry | null> {
+  let fallback: DictionaryEntry | null = null;
+  for (const candidate of lookupCandidates(language, typed)) {
+    const found = await fetchEntry(language, candidate);
+    if (!found) continue;
+    if (!found.onlyForms) {
+      return found.entry;
+    }
+    fallback ??= found.entry;
+  }
+  return fallback;
 }
 
 // Keeps the usable spellings from a Datamuse response, best match first.

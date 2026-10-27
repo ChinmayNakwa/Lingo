@@ -2,11 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { getLanguage } from "./active-language";
 import { requireUser } from "./auth";
-import {
-  fetchDefinition,
-  lookupCandidates,
-  type DictionaryEntry,
-} from "./dictionary";
+import { lookUp, type DictionaryEntry } from "./dictionary";
 import type { Gender, LanguageCode } from "./languages";
 import { grade, isDue, type Review } from "./review";
 import { createAdminClient } from "./supabase/admin";
@@ -47,33 +43,29 @@ export type SaveResult =
   | { status: "saved"; word: string }
   | { status: "not-found" | "unreachable" | "failed" };
 
-// Finds the word in the shared cache or the dictionary, trying each spelling
-// in turn, and adds it to the user's list.
+// Finds the word in the shared cache or the dictionary, and adds it to the
+// user's list.
 export async function saveWord(
   language: LanguageCode,
   word: string,
 ): Promise<SaveResult> {
   const { supabase, userId } = await requireUser();
-  const candidates = lookupCandidates(language, word);
 
+  // Only the exact spelling comes from the cache: a cached "arm" (poor) must
+  // not answer someone who typed "Arm".
   const { data: cached } = await supabase
     .from("words")
-    .select("id, word")
+    .select("id")
     .eq("language", language)
-    .in("word", candidates);
-  const hit = candidates
-    .map((candidate) => cached?.find((row) => row.word === candidate))
-    .find((row) => row !== undefined);
-  let wordId = hit?.id;
-  let spelled = hit?.word ?? word;
+    .eq("word", word)
+    .maybeSingle();
+  let wordId = cached?.id;
+  let spelled = word;
 
   if (wordId === undefined) {
-    let entry: DictionaryEntry | null = null;
+    let entry: DictionaryEntry | null;
     try {
-      for (const candidate of candidates) {
-        entry = await fetchDefinition(language, candidate);
-        if (entry) break;
-      }
+      entry = await lookUp(language, word);
     } catch (error) {
       console.error("Dictionary lookup failed", error);
       return { status: "unreachable" };
