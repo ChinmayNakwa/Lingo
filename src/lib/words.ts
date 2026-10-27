@@ -1,7 +1,11 @@
 import "server-only";
 import { cache } from "react";
 import { requireUser } from "./auth";
-import { fetchDefinition, type DictionaryEntry } from "./dictionary";
+import {
+  fetchDefinition,
+  lookupCandidates,
+  type DictionaryEntry,
+} from "./dictionary";
 import type { LanguageCode } from "./languages";
 import { grade, isDue, type Review } from "./review";
 import { createAdminClient } from "./supabase/admin";
@@ -35,40 +39,57 @@ export type WordDetail = {
   review: Review;
 };
 
-export type SaveResult = "saved" | "not-found" | "unreachable" | "failed";
+// The saved word keeps the dictionary's spelling, so "hund" is saved as "Hund".
+export type SaveResult =
+  | { status: "saved"; word: string }
+  | { status: "not-found" | "unreachable" | "failed" };
 
-export async function saveWord(word: string): Promise<SaveResult> {
+// Finds the word in the shared cache or the dictionary, trying each spelling
+// in turn, and adds it to the user's list.
+export async function saveWord(
+  language: LanguageCode,
+  word: string,
+): Promise<SaveResult> {
   const { supabase, userId } = await requireUser();
+  const candidates = lookupCandidates(language, word);
 
   const { data: cached } = await supabase
     .from("words")
-    .select("id")
-    .eq("word", word)
-    .maybeSingle();
-  let wordId = cached?.id;
+    .select("id, word")
+    .eq("language", language)
+    .in("word", candidates);
+  const hit = candidates
+    .map((candidate) => cached?.find((row) => row.word === candidate))
+    .find((row) => row !== undefined);
+  let wordId = hit?.id;
+  let spelled = hit?.word ?? word;
 
   if (wordId === undefined) {
-    let entry: DictionaryEntry | null;
+    let entry: DictionaryEntry | null = null;
     try {
-      entry = await fetchDefinition("en", word);
+      for (const candidate of candidates) {
+        entry = await fetchDefinition(language, candidate);
+        if (entry) break;
+      }
     } catch (error) {
       console.error("Dictionary lookup failed", error);
-      return "unreachable";
+      return { status: "unreachable" };
     }
     if (!entry) {
-      return "not-found";
+      return { status: "not-found" };
     }
 
     const { data, error } = await createAdminClient()
       .from("words")
-      .upsert(entry, { onConflict: "word" })
+      .upsert(entry, { onConflict: "language,word" })
       .select("id")
       .single();
     if (error) {
       console.error("Caching the word failed", error);
-      return "failed";
+      return { status: "failed" };
     }
     wordId = data.id;
+    spelled = entry.word;
   }
 
   const { error } = await supabase
@@ -79,9 +100,9 @@ export async function saveWord(word: string): Promise<SaveResult> {
     );
   if (error) {
     console.error("Saving the word failed", error);
-    return "failed";
+    return { status: "failed" };
   }
-  return "saved";
+  return { status: "saved", word: spelled };
 }
 
 export const getMyWords = cache(async (): Promise<SavedWord[]> => {

@@ -2,9 +2,10 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { getLanguage } from "@/lib/active-language";
 import { cleanQuery, suggestSpellings } from "@/lib/dictionary";
 import type { FormState } from "@/lib/form-state";
-import { wordHref } from "@/lib/languages";
+import { languageOf, wordHref } from "@/lib/languages";
 import { removeWord, saveWord, updateNote } from "@/lib/words";
 
 const MAX_NOTE_LENGTH = 500;
@@ -19,23 +20,28 @@ export async function lookupWord(
   _previous: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  const word = cleanQuery("en", String(formData.get("word") ?? ""));
+  const language = await getLanguage();
+  const { label, suggestions } = languageOf(language);
+  const word = cleanQuery(language, String(formData.get("word") ?? ""));
   if (!word) {
-    return { error: "Type one English word or a short phrase, letters only." };
+    return {
+      error: `Type one ${label} word or a short phrase, letters only.`,
+    };
   }
 
-  switch (await saveWord(word)) {
+  const result = await saveWord(language, word);
+  switch (result.status) {
     case "not-found":
       return {
-        error: `No dictionary entry for "${word}". Check the spelling and try again.`,
-        suggestions: await suggestSpellings(word),
+        error: `No ${label} dictionary entry for "${word}". Check the spelling and try again.`,
+        suggestions: suggestions ? await suggestSpellings(word) : [],
       };
     case "unreachable":
       return { error: "The dictionary is unreachable right now. Try again." };
     case "failed":
       return { error: `Couldn't save "${word}". Try again.` };
     case "saved":
-      redirect(wordHref("en", word));
+      redirect(wordHref(language, result.word));
   }
 }
 

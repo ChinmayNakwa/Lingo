@@ -4,7 +4,8 @@ import { ActivityGrid } from "@/components/activity-grid";
 import { SearchForm } from "@/components/search-form";
 import { pickDailyWord } from "@/lib/daily-word";
 import { activityWeeks, dayOf } from "@/lib/days";
-import { wordHref } from "@/lib/languages";
+import { getLanguage } from "@/lib/active-language";
+import { languageOf, wordHref } from "@/lib/languages";
 import { getTimeZone } from "@/lib/time-zone";
 import { wordsPerDay } from "@/lib/word-filter";
 import { getMyWords } from "@/lib/words";
@@ -19,7 +20,9 @@ export default function Home() {
         <p className="font-medium">
           Look it up and it joins your collection.
         </p>
-        <SearchForm />
+        <Suspense fallback={<SearchForm />}>
+          <LanguageSearchForm />
+        </Suspense>
       </section>
 
       <Suspense>
@@ -42,6 +45,11 @@ export default function Home() {
       </Suspense>
     </div>
   );
+}
+
+async function LanguageSearchForm() {
+  const { code, label } = languageOf(await getLanguage());
+  return <SearchForm language={{ code, label }} />;
 }
 
 async function ReviewCard() {

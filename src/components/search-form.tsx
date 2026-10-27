@@ -3,7 +3,12 @@
 import { useActionState } from "react";
 import { lookupWord } from "@/app/actions/words";
 
-export function SearchForm() {
+// Without a language the box says nothing about it, as while the page loads.
+export function SearchForm({
+  language,
+}: {
+  language?: { code: string; label: string };
+}) {
   const [state, formAction, pending] = useActionState(lookupWord, null);
   const suggestions = state?.suggestions ?? [];
 
@@ -11,7 +16,7 @@ export function SearchForm() {
     <div className="flex flex-col gap-3">
       <form action={formAction} className="flex flex-col gap-3">
         <label htmlFor="word" className="sr-only">
-          Word to look up
+          {language ? `${language.label} word to look up` : "Word to look up"}
         </label>
         <div className="flex gap-2">
           <input
@@ -22,7 +27,10 @@ export function SearchForm() {
             autoCapitalize="none"
             autoComplete="off"
             spellCheck
-            placeholder="Type a word"
+            lang={language?.code}
+            placeholder={
+              language ? `Type a word in ${language.label}` : "Type a word"
+            }
             className="input min-w-0"
           />
           <button type="submit" disabled={pending} className="btn shrink-0">
