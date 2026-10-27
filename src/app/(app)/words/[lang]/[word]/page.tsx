@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { deleteWord } from "@/app/actions/words";
+import { Article } from "@/components/article";
 import { AudioButton } from "@/components/audio-button";
 import { NoteForm } from "@/components/note-form";
 import { SentenceForm } from "@/components/sentence-form";
@@ -39,6 +40,12 @@ async function WordDetail({ params }: Pick<Props, "params">) {
     notFound();
   }
 
+  // "der See" (lake) and "die See" (sea) share a page: the heading only gets
+  // an article when every noun meaning agrees on it.
+  const genders = new Set(entry.meanings.map((meaning) => meaning.gender));
+  genders.delete(undefined);
+  const headingGender = genders.size === 1 ? [...genders][0] : undefined;
+
   const sentence = await getMySentence(entry.wordId);
   const addedOn = new Date(entry.addedAt).toLocaleDateString("en-GB", {
     day: "numeric",
@@ -58,6 +65,7 @@ async function WordDetail({ params }: Pick<Props, "params">) {
             lang={entry.language}
             className="text-4xl leading-tight font-extrabold wrap-break-word text-grape"
           >
+            <Article language={entry.language} gender={headingGender} />
             {entry.word}
           </h1>
           {entry.phonetic && <p className="font-medium">{entry.phonetic}</p>}
@@ -81,7 +89,11 @@ async function WordDetail({ params }: Pick<Props, "params">) {
           className="flex flex-col gap-2"
         >
           <h2>
-            <span className="chip">{meaning.partOfSpeech}</span>
+            <span className="chip">
+              {meaning.gender
+                ? `${meaning.partOfSpeech} · ${meaning.gender}`
+                : meaning.partOfSpeech}
+            </span>
           </h2>
           <ol className="flex list-decimal flex-col gap-2 pl-6 text-lg font-medium">
             {meaning.definitions.map((item) => (

@@ -12,6 +12,7 @@ import {
   wordsPerDay,
 } from "@/lib/word-filter";
 import type { SavedWord } from "@/lib/words";
+import { Article } from "./article";
 import { DayPicker } from "./day-picker";
 
 const sorts: { value: WordSort; label: string }[] = [
@@ -167,6 +168,7 @@ export function WordList({
                     lang={item.language}
                     className="min-w-0 text-lg font-extrabold wrap-break-word text-grape"
                   >
+                    <Article language={item.language} gender={item.gender} />
                     {item.word}
                   </span>
                   <span className="shrink-0 text-sm font-bold text-ink/75">

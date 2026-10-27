@@ -7,7 +7,7 @@ import {
   lookupCandidates,
   type DictionaryEntry,
 } from "./dictionary";
-import type { LanguageCode } from "./languages";
+import type { Gender, LanguageCode } from "./languages";
 import { grade, isDue, type Review } from "./review";
 import { createAdminClient } from "./supabase/admin";
 import type { Meaning } from "./supabase/database.types";
@@ -18,6 +18,8 @@ export type SavedWord = {
   word: string;
   gloss: string;
   partOfSpeech: string;
+  // Of the first meaning, the one the gloss comes from.
+  gender: Gender | undefined;
   synonyms: string[];
   addedAt: string;
   // When the user first wrote a sentence for it; null until then.
@@ -139,6 +141,7 @@ export const getMyWords = cache(async (): Promise<SavedWord[]> => {
       word: row.words.word,
       gloss: first?.definitions[0]?.definition ?? "",
       partOfSpeech: first?.partOfSpeech ?? "",
+      gender: first?.gender,
       synonyms: first?.synonyms ?? [],
       addedAt: row.created_at,
       learnedAt: learnedAt.get(row.word_id) ?? null,

@@ -9,6 +9,7 @@ function word(
     language: "en",
     word: `word-${patch.wordId}`,
     partOfSpeech: "noun",
+    gender: undefined,
     synonyms: [],
     addedAt: "2026-10-01T00:00:00Z",
     learnedAt: null,

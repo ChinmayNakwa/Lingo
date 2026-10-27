@@ -2,11 +2,15 @@
 
 import { type ReactNode, useState, useTransition } from "react";
 import { gradeReview } from "@/app/actions/review";
+import type { Gender, LanguageCode } from "@/lib/languages";
 import type { Choice } from "@/lib/quiz";
+import { Article } from "./article";
 
 export type Card = {
   wordId: number;
+  language: LanguageCode;
   word: string;
+  gender: Gender | undefined;
   gloss: string;
   partOfSpeech: string;
   // Null when the word pool was too small to build a question, in which case
@@ -126,7 +130,11 @@ export function ReviewSession({
         Card {index + 1} of {deck.length}
       </p>
       <div className="card flex min-h-56 flex-col items-start gap-3">
-        <h2 className="text-4xl leading-tight font-extrabold wrap-break-word text-grape">
+        <h2
+          lang={card.language}
+          className="text-4xl leading-tight font-extrabold wrap-break-word text-grape"
+        >
+          <Article language={card.language} gender={card.gender} />
           {card.word}
         </h2>
         {choices ? (

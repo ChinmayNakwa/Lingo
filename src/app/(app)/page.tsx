@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { ActivityGrid } from "@/components/activity-grid";
+import { Article } from "@/components/article";
 import { SearchForm } from "@/components/search-form";
 import { pickDailyWord } from "@/lib/daily-word";
 import { activityWeeks, dayOf } from "@/lib/days";
@@ -89,6 +90,7 @@ async function DailyWord() {
         lang={pick.language}
         className="text-3xl leading-tight font-extrabold wrap-break-word text-grape"
       >
+        <Article language={pick.language} gender={pick.gender} />
         {pick.word}
       </Link>
       <details>
@@ -146,6 +148,7 @@ async function LatestWords() {
               lang={item.language}
               className="text-lg font-extrabold text-grape"
             >
+              <Article language={item.language} gender={item.gender} />
               {item.word}
             </span>
             <p className="line-clamp-1 font-medium">{item.gloss}</p>

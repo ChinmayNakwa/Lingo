@@ -26,7 +26,9 @@ async function Session() {
   ]);
   const cards = reviewQueue(words, new Date()).map((item) => ({
     wordId: item.wordId,
+    language: item.language,
     word: item.word,
+    gender: item.gender,
     gloss: item.gloss,
     partOfSpeech: item.partOfSpeech,
     choices: buildChoices(item, words),
