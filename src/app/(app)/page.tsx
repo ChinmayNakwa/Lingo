@@ -8,7 +8,7 @@ import { getLanguage } from "@/lib/active-language";
 import { languageOf, wordHref } from "@/lib/languages";
 import { getTimeZone } from "@/lib/time-zone";
 import { wordsPerDay } from "@/lib/word-filter";
-import { getMyWords } from "@/lib/words";
+import { getMyActiveWords, getMyWords } from "@/lib/words";
 
 export default function Home() {
   return (
@@ -53,7 +53,7 @@ async function LanguageSearchForm() {
 }
 
 async function ReviewCard() {
-  const words = await getMyWords();
+  const { words } = await getMyActiveWords();
   const due = words.filter((item) => item.due).length;
   if (due === 0) {
     return null;
@@ -72,7 +72,10 @@ async function ReviewCard() {
 }
 
 async function DailyWord() {
-  const [words, timeZone] = await Promise.all([getMyWords(), getTimeZone()]);
+  const [{ words }, timeZone] = await Promise.all([
+    getMyActiveWords(),
+    getTimeZone(),
+  ]);
   const pick = pickDailyWord(words, dayOf(new Date(), timeZone), timeZone);
   if (!pick) {
     return null;
@@ -119,12 +122,14 @@ async function Activity() {
 }
 
 async function LatestWords() {
-  const words = (await getMyWords()).slice(0, 5);
+  const { language, words: all } = await getMyActiveWords();
+  const words = all.slice(0, 5);
 
   if (words.length === 0) {
     return (
       <p className="font-medium">
-        Nothing yet. Your first word will show up here.
+        No {languageOf(language).label} words yet. Your first one will show up
+        here.
       </p>
     );
   }

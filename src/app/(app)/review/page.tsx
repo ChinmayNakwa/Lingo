@@ -4,7 +4,8 @@ import { ReviewSession } from "@/components/flashcard";
 import { buildChoices } from "@/lib/quiz";
 import { reviewQueue } from "@/lib/review";
 import { getTimeZone } from "@/lib/time-zone";
-import { getMyWords } from "@/lib/words";
+import { languageOf } from "@/lib/languages";
+import { getMyActiveWords } from "@/lib/words";
 
 export default function ReviewPage() {
   return (
@@ -18,7 +19,11 @@ export default function ReviewPage() {
 }
 
 async function Session() {
-  const [words, timeZone] = await Promise.all([getMyWords(), getTimeZone()]);
+  // Distractors come from the same language as the word being reviewed.
+  const [{ language, words }, timeZone] = await Promise.all([
+    getMyActiveWords(),
+    getTimeZone(),
+  ]);
   const cards = reviewQueue(words, new Date()).map((item) => ({
     wordId: item.wordId,
     word: item.word,
@@ -34,6 +39,7 @@ async function Session() {
           words.map((item) => item.review.nextReviewAt).sort()[0] ?? null
         }
         timeZone={timeZone}
+        label={languageOf(language).label}
       />
     </ReviewSession>
   );
@@ -42,14 +48,16 @@ async function Session() {
 function NothingDue({
   nextReviewAt,
   timeZone,
+  label,
 }: {
   nextReviewAt: string | null;
   timeZone: string;
+  label: string;
 }) {
   if (!nextReviewAt) {
     return (
       <div className="card flex flex-col items-start gap-3">
-        <p className="text-lg font-bold">No words to review yet.</p>
+        <p className="text-lg font-bold">No {label} words to review yet.</p>
         <Link href="/" className="btn">
           Look up your first word
         </Link>

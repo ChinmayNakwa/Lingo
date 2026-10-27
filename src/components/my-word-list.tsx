@@ -1,8 +1,18 @@
+import { languageOf } from "@/lib/languages";
 import { getTimeZone } from "@/lib/time-zone";
-import { getMyWords } from "@/lib/words";
+import { getMyActiveWords } from "@/lib/words";
 import { WordList } from "./word-list";
 
 export async function MyWordList() {
-  const [words, timeZone] = await Promise.all([getMyWords(), getTimeZone()]);
-  return <WordList words={words} timeZone={timeZone} />;
+  const [{ language, words }, timeZone] = await Promise.all([
+    getMyActiveWords(),
+    getTimeZone(),
+  ]);
+  return (
+    <WordList
+      words={words}
+      timeZone={timeZone}
+      label={languageOf(language).label}
+    />
+  );
 }

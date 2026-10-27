@@ -42,9 +42,12 @@ function shortDate(iso: string, timeZone: string) {
 export function WordList({
   words,
   timeZone,
+  label,
 }: {
   words: SavedWord[];
   timeZone: string;
+  // The active language, for the empty state.
+  label: string;
 }) {
   const [sort, setSort] = useState<WordSort>("recent");
   const [state, setState] = useState<WordState>("all");
@@ -56,7 +59,7 @@ export function WordList({
   if (words.length === 0) {
     return (
       <div className="card flex flex-col items-start gap-3">
-        <p className="text-lg font-bold">No words yet.</p>
+        <p className="text-lg font-bold">No {label} words yet.</p>
         <Link href="/" className="btn">
           Look up your first word
         </Link>

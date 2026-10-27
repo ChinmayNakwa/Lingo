@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { getLanguage } from "./active-language";
 import { requireUser } from "./auth";
 import {
   fetchDefinition,
@@ -151,6 +152,19 @@ export const getMyWords = cache(async (): Promise<SavedWord[]> => {
     };
   });
 });
+
+// The user's words in the language they are working in. Streaks, points and
+// the activity grid use getMyWords(), which counts every language.
+export async function getMyActiveWords(): Promise<{
+  language: LanguageCode;
+  words: SavedWord[];
+}> {
+  const [words, language] = await Promise.all([getMyWords(), getLanguage()]);
+  return {
+    language,
+    words: words.filter((item) => item.language === language),
+  };
+}
 
 export async function getMyWord(
   language: LanguageCode,

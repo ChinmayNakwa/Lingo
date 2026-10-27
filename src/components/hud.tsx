@@ -2,12 +2,17 @@ import Link from "next/link";
 import { points } from "@/lib/points";
 import { streak } from "@/lib/streak";
 import { getTimeZone } from "@/lib/time-zone";
-import { getMyWords } from "@/lib/words";
+import { getMyActiveWords, getMyWords } from "@/lib/words";
 
 export async function Hud() {
-  const [words, timeZone] = await Promise.all([getMyWords(), getTimeZone()]);
+  const [words, active, timeZone] = await Promise.all([
+    getMyWords(),
+    getMyActiveWords(),
+    getTimeZone(),
+  ]);
   const now = new Date();
-  const due = words.filter((item) => item.due).length;
+  // Review works in the active language, so only its due words count here.
+  const due = active.words.filter((item) => item.due).length;
   // A day counts when a word was saved or a sentence was written.
   const days = streak(
     words.flatMap((item) =>
